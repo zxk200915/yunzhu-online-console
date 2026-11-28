@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>云存档控制台</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+  :root{
+    --paper:#f6eeda; --paper2:#efe2c6; --card:#fbf5e6; --card-solid:#fffaf0;
+    --ink:#2b2620; --ink-soft:#5a5044; --faint:#8a7c64;
+    --cinnabar:#a83226; --cinnabar-d:#86261d; --indigo:#35495e; --bamboo:#5c7a5a; --gold:#b8863b;
+    --line:#dccda6; --line-strong:#c9b583;
+    --radius:14px; --shadow:0 10px 30px rgba(80,58,28,.16);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh;color:var(--ink);
+    font-family:"Noto Serif SC",system-ui,"Microsoft YaHei",serif;
+    background:
+      radial-gradient(1000px 500px at 10% -10%, rgba(184,134,59,.16), transparent 60%),
+      radial-gradient(900px 480px at 105% 0%, rgba(53,73,94,.12), transparent 55%),
+      var(--paper);
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:radial-gradient(rgba(120,90,40,.05) 1px, transparent 1px);
+    background-size:22px 22px;opacity:.6;
+  }
+  .wrap{max-width:1000px;margin:0 auto;padding:26px 18px 70px;position:relative;z-index:1}
+  .hero{
+    position:relative;border:1px solid var(--line-strong);border-radius:20px;
+    background:linear-gradient(180deg,var(--card) 0%,var(--paper2) 100%);
+    box-shadow:var(--shadow);overflow:hidden;padding:28px 26px;margin-bottom:24px;
+  }
+  .hero::before,.hero::after{
+    content:"";position:absolute;width:180px;height:180px;border:1px solid rgba(184,134,59,.25);
+    border-radius:50%;
+  }
+  .hero::before{top:-90px;left:-60px}
+  .hero::after{bottom:-100px;right:-50px}
+  .hero-inner{display:flex;align-items:center;gap:20px;flex-wrap:wrap;position:relative}
+  .hero-logo{
+    width:84px;height:84px;border-radius:18px;object-fit:cover;flex:none;
+    border:2px solid var(--gold);box-shadow:0 6px 18px rgba(80,58,28,.25);
+  }
+  .hero-titles h1{font-size:30px;margin:0;letter-spacing:.12em;font-weight:900}
+  .hero-titles .sub{margin-top:6px;color:var(--ink-soft);font-size:14px;letter-spacing:.06em}
+  .hero-titles .maxim{margin-top:9px;color:var(--gold);font-size:13px;letter-spacing:.12em}
+  .hero-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px;position:relative}
+  .badge{font-size:12.5px;padding:6px 14px;border-radius:999px;background:var(--paper2);border:1px solid var(--line);color:var(--ink-soft);display:inline-flex;align-items:center;gap:7px}
+  .badge .dot{width:7px;height:7px;border-radius:50%;background:var(--faint)}
+  .badge.ok{background:#e9f0e4;color:var(--bamboo);border-color:#c3d6b6}
+  .badge.ok .dot{background:var(--bamboo)}
+  .badge.bad{background:#f6e2df;color:var(--cinnabar);border-color:#ecc4bf}
+  .badge.bad .dot{background:var(--cinnabar)}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:22px;margin-bottom:20px;position:relative;
+  }
+  .card h2{
+    font-size:18px;margin:0 0 16px;display:flex;align-items:center;gap:10px;letter-spacing:.08em;
+  }
+  .card h2::before{content:"";width:5px;height:18px;background:var(--cinnabar);border-radius:3px}
+  .card-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  .card-head .spacer{flex:1}
+  .muted{color:var(--ink-soft);font-size:12.5px}
+  .tabs{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--paper2)}
+  .tabs button{border:none;background:transparent;padding:8px 18px;border-radius:9px;cursor:pointer;color:var(--ink-soft);font-family:inherit;font-size:13.5px}
+  .tabs button.active{background:var(--indigo);color:#fbf5e6}
+  label{display:block;font-size:13px;color:var(--ink-soft);margin:12px 0 5px}
+  input{width:100%;padding:11px 13px;border:1px solid var(--line-strong);border-radius:10px;font-size:14px;background:var(--card-solid);color:var(--ink);font-family:inherit}
+  input:focus{outline:none;border-color:var(--gold)}
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  .row > div{flex:1;min-width:160px}
+  button.btn{
+    border:none;border-radius:10px;padding:11px 18px;font-size:14px;cursor:pointer;font-family:inherit;
+    background:var(--cinnabar);color:#fbf5e6;letter-spacing:.06em;display:inline-flex;align-items:center;gap:8px;
+  }
+  button.btn:hover{background:var(--cinnabar-d)}
+  button.ghost{background:var(--card-solid);border:1px solid var(--line-strong);color:var(--ink)}
+  button.ghost:hover{border-color:var(--cinnabar);color:var(--cinnabar)}
+  button.danger{background:#f6e2df;color:var(--cinnabar)}
+  button.sm{padding:7px 12px;font-size:12.5px;border-radius:8px}
+  .auth-links button.sm{padding:9px 15px;font-size:14px;border-radius:9px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:13px}
+  .stat{background:var(--paper2);border:1px solid var(--line);border-radius:13px;padding:15px}
+  .stat .k{font-size:12.5px;color:var(--ink-soft)}
+  .stat .v{font-size:20px;font-weight:700;margin-top:6px}
+  .stat .v small{font-size:12px;color:var(--ink-soft);font-weight:500}
+  .bar{height:7px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:10px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--cinnabar));border-radius:999px}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .toolbar input{max-width:230px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .chip{font-size:12.5px;padding:7px 13px;border-radius:999px;background:var(--paper2);border:1px solid var(--line);cursor:pointer}
+  .chip.active{background:var(--indigo);color:#fbf5e6;border-color:var(--indigo)}
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:620px}
+  th,td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left}
+  th{color:var(--ink-soft);font-weight:600;background:var(--paper2)}
+  td .mono{font-family:ui-monospace,Consolas,monospace;font-size:12px}
+  .actions{display:flex;gap:6px;flex-wrap:wrap}
+  .empty{padding:30px 12px;text-align:center;color:var(--faint)}
+  .msg{margin-top:12px;font-size:13px;padding:10px 13px;border-radius:10px;display:none}
+  .msg.ok{display:block;background:#e9f0e4;color:var(--bamboo)}
+  .msg.err{display:block;background:#f6e2df;color:var(--cinnabar)}
+  .hidden{display:none}
+  .auth-links{display:flex;gap:9px;align-items:center;margin-left:auto;margin-top:8px}
+  .account-icon{
+    width:44px;height:44px;border-radius:50%;border:1px solid var(--line-strong);cursor:pointer;
+    background:var(--indigo);color:#fbf5e6;display:grid;place-items:center;flex:none;
+    box-shadow:0 5px 14px rgba(53,73,94,.28);transition:transform .15s ease, background .15s ease;
+  }
+  .account-icon:hover{transform:translateY(-2px);background:var(--cinnabar)}
+  .account-icon svg{width:22px;height:22px}
+  .account-icon .avatar-text{font-size:17px;font-weight:700}
+  .modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px}
+  .modal.hidden{display:none}
+  .modal-mask{position:absolute;inset:0;background:rgba(43,38,32,.45);backdrop-filter:blur(2px)}
+  .modal-panel{
+    position:relative;width:100%;max-width:390px;background:var(--card);border:1px solid var(--line-strong);
+    border-radius:18px;box-shadow:0 24px 60px rgba(50,35,15,.35);padding:26px 24px;animation:pop .18s ease;
+  }
+  @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+  .modal-close{
+    position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:9px;border:1px solid var(--line);
+    background:var(--card-solid);color:var(--ink-soft);cursor:pointer;font-size:16px;line-height:1;
+  }
+  .modal-close:hover{color:var(--cinnabar);border-color:var(--cinnabar)}
+  .modal-title{font-size:17px;font-weight:900;letter-spacing:.1em;margin:0 0 4px}
+  .modal-sub{color:var(--ink-soft);font-size:12.5px;margin-bottom:16px}
+  .account-info{display:flex;align-items:center;gap:12px}
+  .account-info.hidden{display:none}
+  .account-text .account-name{font-weight:700;font-size:15px;letter-spacing:.04em;line-height:1.2}
+  .account-text .account-sub{font-size:12px;color:var(--ink-soft);margin-top:3px}
+  footer{text-align:center;color:var(--faint);font-size:12.5px;margin-top:30px;letter-spacing:.15em}
+  @media (max-width:720px){.hero-titles h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-inner">
+      <img class="hero-logo" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CaDYbdiMfoNq8vxOziUcNZPBnPf" alt="主标识">
+      <div class="hero-titles">
+        <h1>云存档控制台</h1>
+        <div class="sub">yunzhu-online-node　—　代码载道，卷藏所学</div>
+        <div class="maxim">为天地立心·为生民立命·为往圣继绝学·为万世开太平</div>
+      </div>
+      <div class="auth-links" id="authLinks">
+        <span id="authButtons" style="display:inline-flex;gap:9px">
+          <button class="ghost sm" onclick="openModal('login')">登录</button>
+          <button class="btn sm" onclick="openModal('register')">注册</button>
+        </span>
+        <div id="accountInfo" class="account-info hidden">
+          <button class="account-icon" id="accountIcon" onclick="onAccountIcon()" title="查看账户" aria-label="账户入口"></button>
+          <div class="account-text">
+            <div class="account-name" id="accDisplayName">-</div>
+            <div class="account-sub" id="accUsername">-</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-meta">
+      <span id="health" class="badge"><span class="dot"></span>检测中…</span>
+      <span class="badge">Python · Web 前端 · AI 视觉</span>
+      <span class="badge">云存档服务</span>
+    </div>
+  </header>
+  <div id="authModal" class="modal hidden">
+    <div class="modal-mask" onclick="closeModal()"></div>
+    <div class="modal-panel">
+      <button class="modal-close" onclick="closeModal()" aria-label="关闭">×</button>
+      <div class="modal-title" id="modalTitle">登录账户</div>
+      <div class="modal-sub">登录后方可管理云端存档</div>
+      <section id="authCard">
+        <div class="tabs" style="margin-bottom:16px">
+          <button id="tabLogin" class="active" onclick="switchTab('login')">登录</button>
+          <button id="tabRegister" onclick="switchTab('register')">注册</button>
+        </div>
+        <label>服务器地址</label>
+        <div class="row"><div><input id="baseUrl" placeholder="http://服务器IP:18080"></div></div>
+        <div class="row">
+          <div><label>用户名</label><input id="username" autocomplete="username"></div>
+          <div><label>密码</label><input id="password" type="password" autocomplete="current-password"></div>
+        </div>
+        <div class="row hidden" id="regExtra"><div><label>昵称（选填）</label><input id="displayName"></div></div>
+        <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" id="authBtn" onclick="submitAuth()">登 录</button>
+          <button class="ghost" onclick="checkHealth()">↻ 重新检测服务</button>
+        </div>
+        <div id="authMsg" class="msg"></div>
+      </section>
+    </div>
+  </div>
+  <section id="appCard" class="hidden">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 id="accName" style="margin:0"></h2>
+          <div class="muted" id="accMeta" style="margin-top:4px"></div>
+        </div>
+        <div class="spacer"></div>
+        <button class="ghost sm" onclick="loadMe()">↻ 刷新</button>
+        <button class="danger sm" onclick="logout()">登出</button>
+      </div>
+      <div class="grid">
+        <div class="stat"><div class="k">等级</div><div class="v" id="pLevel">-</div></div>
+        <div class="stat"><div class="k">经验 XP</div><div class="v" id="pXp">-</div><div class="bar"><i id="xpBar" style="width:0%"></i></div></div>
+        <div class="stat"><div class="k">今日操作</div><div class="v" id="pOps">-</div><div class="bar"><i id="opsBar" style="width:0%"></i></div></div>
+        <div class="stat"><div class="k">云存档空间</div><div class="v" id="pStorage">-</div><div class="bar"><i id="storageBar" style="width:0%"></i></div></div>
+      </div>
+      <div id="progressMsg" class="muted" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <h2>云存档管理</h2>
+      <div class="toolbar">
+        <label style="margin:0">游戏 ID</label>
+        <input id="gameId" placeholder="例如 tower-of-duel-7" value="tower-of-duel-7">
+        <button class="btn" onclick="loadSaves()">列出存档</button>
+        <button class="ghost" onclick="loadGames()">刷新游戏</button>
+      </div>
+      <div class="chips" id="gameChips"></div>
+      <div class="row">
+        <div><label>存档槽位名</label><input id="slotName" placeholder="例如 AutoSlot"></div>
+        <div><label>选择存档文件</label><input id="saveFile" type="file"></div>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" onclick="uploadSave()">⬆ 上传到云端</button>
+      </div>
+      <div class="table-wrap" style="margin-top:16px">
+        <table>
+          <thead><tr><th>槽位</th><th>版本</th><th>大小</th><th>SHA256</th><th>更新时间</th><th>操作</th></tr></thead>
+          <tbody id="saveRows"><tr><td colspan="6" class="empty">暂无存档</td></tr></tbody>
+        </table>
+      </div>
+      <div id="saveMsg" class="msg"></div>
+    </div>
+  </section>
+  <footer>笔耕不辍 · 代码载道　—　yunzhu-online-node</footer>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const DEFAULT_BASE = 'http://117.72.103.53:18080';
+let state = {
+  token: localStorage.getItem('der_token') || '',
+  baseUrl: (localStorage.getItem('der_base_url') || DEFAULT_BASE).replace(/\/+$/, ''),
+  account: null, progress: null, saves: [], games: []
+};
+const ERR = {
+  invalid_credentials:'用户名或密码错误', unauthorized:'登录状态已失效，请重新登录',
+  invalid_token:'登录状态已失效，请重新登录', token_expired:'登录已过期，请重新登录',
+  registration_disabled:'服务器当前未开放注册', account_disabled:'该账户已被禁用',
+  wrong_password:'密码错误', game_not_allowed:'该游戏未在当前服务器开放云存档',
+  save_not_found:'云端没有找到该存档', revision_conflict:'云端存档已被其它设备更新，请先下载最新版本',
+  payload_too_large:'存档文件过大（默认上限 8MB）', empty_save:'存档内容为空',
+  daily_limit_reached:'今日云存档次数已用完', storage_quota_exceeded:'云存档空间已满',
+  rate_limited:'操作太频繁，请稍后再试', invalid_json:'请求格式有误',
+  invalid_username:'用户名不合法：2-32 位，中文/字母/数字/_/-', invalid_password:'密码不合法（至少 8 个字符）',
+  invalid_display_name:'昵称不合法', invalid_game:'游戏 ID 不合法', invalid_slot:'槽位名不合法',
+  username_taken:'该用户名已被注册', internal_error:'服务器内部错误，请稍后再试',
+  not_found:'接口不存在'
+};
+const friendly = (e) => ERR[e] || e || '未知错误';
+function fmtSize(n){ if(n==null) return '-'; if(n<1024) return n+' B'; if(n<1024*1024) return (n/1024).toFixed(1)+' KB'; return (n/1024/1024).toFixed(2)+' MB'; }
+function fmtTime(ts){ return ts ? new Date(ts*1000).toLocaleString('zh-CN') : '-'; }
+function baseUrl(){ return (state.baseUrl || '').replace(/\/+$/, ''); }
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+async function api(method, path, opts={}){
+  const headers = {};
+  if(state.token) headers['Authorization'] = 'Bearer ' + state.token;
+  let body = opts.body;
+  if(opts.json){ headers['Content-Type'] = 'application/json'; body = JSON.stringify(opts.json); }
+  const res = await fetch(baseUrl() + path, { method, headers, body });
+  if(res.status === 204) return { status: res.status, data: null };
+  const ct = res.headers.get('Content-Type') || '';
+  if(ct.includes('octet-stream')){ const blob = await res.blob(); if(!res.ok){ const txt = await blob.text(); throw parseErr(res.status, txt); } return { status: res.status, blob, headers: res.headers }; }
+  let data = null; const txt = await res.text();
+  if(txt){ try{ data = JSON.parse(txt); }catch{ data = { raw: txt }; } }
+  if(!res.ok) throw parseErr(res.status, txt, data);
+  return { status: res.status, data, headers: res.headers };
+}
+function parseErr(status, txt, data){ let e={status,error:'internal_error',message:txt}; try{ const j=JSON.parse(txt); e={status,...j}; }catch{} e.friendly=friendly(e.error); return e; }
+function showMsg(el, kind, text){ el.className='msg '+kind; el.textContent=text; clearTimeout(el._t); el._t=setTimeout(()=>{ el.className='msg'; },4000); }
+function switchTab(t){
+  $('tabLogin').classList.toggle('active', t==='login');
+  $('tabRegister').classList.toggle('active', t==='register');
+  $('regExtra').classList.toggle('hidden', t!=='register');
+  $('authBtn').textContent = t==='register' ? '注册并登录' : '登 录';
+  $('modalTitle').textContent = t==='register' ? '注册新账户' : '登录账户';
+  state._tab = t;
+}
+function openModal(tab){ switchTab(tab || state._tab || 'login'); $('authModal').classList.remove('hidden'); setTimeout(()=>{ const f=$('username'); if(f) f.focus(); },60); }
+function closeModal(){ $('authModal').classList.add('hidden'); }
+function onAccountIcon(){ if(state.token){ $('appCard').scrollIntoView({behavior:'smooth',block:'start'}); } else { openModal('login'); } }
+function refreshEntry(){
+  const logged = !!state.account;
+  $('authButtons').style.display = logged ? 'none' : 'inline-flex';
+  const icon = $('accountIcon'); const info = $('accountInfo');
+  if(logged){
+    const a = state.account; const name = a.display_name || a.username || '?';
+    info.classList.remove('hidden');
+    icon.innerHTML = '<span class="avatar-text">'+escapeHtml(name.slice(0,1).toUpperCase())+'</span>';
+    icon.title = name;
+    $('accDisplayName').textContent = name;
+    $('accUsername').textContent = a.username + ' · ID ' + a.id;
+  } else {
+    info.classList.add('hidden');
+    icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>';
+  }
+}
+async function submitAuth(){
+  const username = $('username').value.trim(); const password = $('password').value; const msg = $('authMsg');
+  if(!username || !password){ showMsg(msg,'err','请填写用户名和密码'); return; }
+  try{
+    if(state._tab === 'register'){
+      const body = { username, password }; const dn = $('displayName').value.trim(); if(dn) body.display_name = dn;
+      await api('POST', '/api/v1/auth/register', { json: body });
+      const lr = await api('POST', '/api/v1/auth/login', { json: { username, password } });
+      state.token = lr.data.token; localStorage.setItem('der_token', state.token);
+      state.account = lr.data.account; state.progress = lr.data.progress;
+      showMsg(msg, 'ok', '注册成功，已自动登录');
+    } else {
+      const r = await api('POST', '/api/v1/auth/login', { json: { username, password } });
+      state.token = r.data.token; localStorage.setItem('der_token', state.token);
+      state.account = r.data.account; state.progress = r.data.progress;
+      showMsg(msg, 'ok', '登录成功');
+    }
+    enterApp();
+  }catch(err){ showMsg(msg, 'err', err.friendly); }
+}
+async function logout(){ try{ await api('POST', '/api/v1/auth/logout'); }catch{} state.token=''; state.account=null; state.progress=null; localStorage.removeItem('der_token'); exitApp(); }
+function renderProgress(){
+  const p = state.progress, a = state.account; if(!p) return;
+  $('accName').textContent = a.display_name || a.username;
+  $('accMeta').textContent = '用户名：' + a.username + '　·　ID：' + a.id;
+  $('pLevel').textContent = 'Lv.' + p.level;
+  $('pXp').innerHTML = p.xp + ' <small>XP</small>';
+  $('xpBar').style.width = Math.min(100, p.next_level_xp ? p.xp/p.next_level_xp*100 : 100) + '%';
+  $('pOps').innerHTML = p.daily_ops_used + ' <small>/ ' + p.daily_ops_limit + '</small>';
+  $('opsBar').style.width = (p.daily_ops_limit ? p.daily_ops_used/p.daily_ops_limit*100 : 0) + '%';
+  $('pStorage').innerHTML = fmtSize(p.storage_used_bytes) + ' <small>/ ' + fmtSize(p.storage_quota_bytes) + '</small>';
+  $('storageBar').style.width = (p.storage_quota_bytes ? p.storage_used_bytes/p.storage_quota_bytes*100 : 0) + '%';
+  $('progressMsg').textContent = '距下一级还需 ' + Math.max(0, p.next_level_xp - p.xp) + ' XP；每日次数按服务器本地 0 点重置。';
+}
+function enterApp(){ closeModal(); $('appCard').classList.remove('hidden'); refreshEntry(); renderProgress(); loadGames(); }
+function exitApp(){ $('appCard').classList.add('hidden'); refreshEntry(); }
+async function loadMe(){ try{ const r = await api('GET', '/api/v1/me'); state.account = r.data.account; state.progress = r.data.progress; enterApp(); }catch(err){ state.token=''; localStorage.removeItem('der_token'); exitApp(); } }
+async function loadGames(){ try{ const r = await api('GET', '/api/v1/games'); state.games=(r.data.games)||[]; const box=$('gameChips'); box.innerHTML=''; state.games.forEach(g=>{ const c=document.createElement('span'); c.className='chip'+(g.game===$('gameId').value?' active':''); c.textContent=g.game+'（'+g.save_count+'）'; c.onclick=()=>{ $('gameId').value=g.game; loadSaves(); }; box.appendChild(c); }); }catch(err){ showMsg($('saveMsg'),'err',err.friendly); } }
+async function loadSaves(){ const game=$('gameId').value.trim(); if(!game){ showMsg($('saveMsg'),'err','请先填写游戏 ID'); return; } try{ const r=await api('GET', `/api/v1/games/${encodeURIComponent(game)}/saves`); state.saves=r.data.saves||[]; renderRows(); }catch(err){ showMsg($('saveMsg'),'err',err.friendly); } }
+function renderRows(){ const tb=$('saveRows'); tb.innerHTML=''; if(!state.saves.length){ tb.innerHTML='<tr><td colspan="6" class="empty">暂无存档</td></tr>'; return; } state.saves.forEach(s=>{ const tr=document.createElement('tr'); tr.innerHTML='<td>'+escapeHtml(s.slot)+'</td><td>v'+escapeHtml(s.revision)+'</td><td>'+fmtSize(s.size)+'</td><td class="mono" title="'+escapeHtml(s.sha256||'')+'">'+escapeHtml((s.sha256||'').slice(0,12))+'…</td><td>'+fmtTime(s.updated_at)+'</td><td class="actions"></td>'; const td=tr.lastChild; const dl=document.createElement('button'); dl.className='ghost sm'; dl.textContent='下载'; dl.onclick=()=>downloadSave(s.slot); const del=document.createElement('button'); del.className='danger sm'; del.textContent='删除'; del.onclick=()=>deleteSave(s.slot); td.append(dl,del); tb.appendChild(tr); }); }
+async function uploadSave(){ const game=$('gameId').value.trim(); const slot=$('slotName').value.trim(); const file=$('saveFile').files[0]; if(!game||!slot){ showMsg($('saveMsg'),'err','请填写游戏 ID 和槽位名'); return; } if(!file){ showMsg($('saveMsg'),'err','请选择要上传的存档文件'); return; } try{ const buf=await file.arrayBuffer(); const r=await api('PUT', `/api/v1/games/${encodeURIComponent(game)}/saves/${encodeURIComponent(slot)}`, { body: buf }); state.progress=r.data.progress; renderProgress(); showMsg($('saveMsg'),'ok','上传成功（版本 v'+r.data.save.revision+'）'); loadSaves(); loadGames(); }catch(err){ showMsg($('saveMsg'),'err',err.friendly); } }
+async function downloadSave(slot){ const game=$('gameId').value.trim(); try{ const r=await api('GET', `/api/v1/games/${encodeURIComponent(game)}/saves/${encodeURIComponent(slot)}`); const a=document.createElement('a'); const url=URL.createObjectURL(r.blob); a.href=url; a.download=slot+'.tres'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); showMsg($('saveMsg'),'ok','已下载 '+slot); loadMe(); }catch(err){ showMsg($('saveMsg'),'err',err.friendly); } }
+async function deleteSave(slot){ if(!confirm('确定删除云端存档「'+slot+'」？本地文件不受影响。')) return; const game=$('gameId').value.trim(); try{ await api('DELETE', `/api/v1/games/${encodeURIComponent(game)}/saves/${encodeURIComponent(slot)}`); showMsg($('saveMsg'),'ok','已删除 '+slot); loadSaves(); loadGames(); loadMe(); }catch(err){ showMsg($('saveMsg'),'err',err.friendly); } }
+async function checkHealth(){ const b=$('health'); b.innerHTML='<span class="dot"></span>检测中…'; try{ const r=await fetch(baseUrl()+'/health'); const j=await r.json(); b.innerHTML='<span class="dot"></span>服务正常 v'+escapeHtml(j.version||'?'); b.className='badge ok'; }catch{ b.innerHTML='<span class="dot"></span>服务不可达'; b.className='badge bad'; } }
+function saveBaseUrl(){ const v=$('baseUrl').value.trim().replace(/\/+$/,''); state.baseUrl=v; localStorage.setItem('der_base_url',v); checkHealth(); if(state.token){ loadMe(); } }
+$('baseUrl').value=state.baseUrl;
+$('baseUrl').addEventListener('change',saveBaseUrl);
+document.addEventListener('keydown',(e)=>{ if(e.key==='Escape') closeModal(); });
+refreshEntry(); checkHealth();
+if(state.token){ loadMe(); }
+</script>
+</body>
+</html>
